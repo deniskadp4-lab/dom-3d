@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Дом 3D: дизайн голосом</title>
+<meta name="claude:search" content="Дизайн-проект первого этажа дома в 3D с голосовым управлением. Можно зайти в комнату и осмотреться, посмотреть этаж сверху, сказать или написать команду, и мебель, пол, стены и цвета сразу меняются. Похоже на планировщик интерьера с голосовым помощником.">
+<meta name="theme-color" content="#2a2623">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#e9e6e0;--ink:#241f1b;--mute:#6b6259;--card:#fffdf9;--line:#d9d1c5;--dark:#2a2623;--acc:#a8623f;color-scheme:light}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh}
+#rooms{display:flex;gap:6px;overflow-x:auto;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--dark);scrollbar-width:none}#rooms::-webkit-scrollbar{display:none}
+#rooms button{flex:none;color:#e6ddd0;padding:0 14px;border-radius:22px}#rooms [aria-pressed=true]{background:#efe6d8;color:var(--ink);font-weight:600}
+#view{position:relative;overflow:hidden}#c{display:block;width:100%;height:100%;touch-action:none}
+.lbl{position:absolute;left:0;top:0;pointer-events:none;background:#fffdf9e6;font-size:13px;font-weight:600;padding:3px 9px;border-radius:12px;white-space:nowrap}
+#lbls{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#modes{position:absolute;left:12px;top:12px;display:flex;background:#fffdf9f0;border-radius:24px;padding:3px;box-shadow:0 2px 10px #0002}#modes button{padding:0 15px;border-radius:21px}#modes [aria-pressed=true]{background:var(--dark);color:#fff}
+#side{position:absolute;left:12px;right:12px;bottom:10px;display:flex;justify-content:center;gap:8px;pointer-events:none}#side button{pointer-events:auto;white-space:nowrap;font-size:15px;background:#fffdf9f0;border-radius:24px;padding:0 13px;box-shadow:0 2px 10px #0002}
+#load{position:absolute;inset:0;background:var(--bg);display:grid;place-content:center;gap:12px;text-align:center}#load div{width:220px;height:6px;border-radius:3px;background:#d3cabd;overflow:hidden}#bar{display:block;height:100%;width:2%;background:var(--acc)}
+</style>
+<div id="app">
+<nav id="rooms" aria-label="Комнаты"></nav>
+<main id="view">
+  <canvas id="c"></canvas><div id="lbls"></div>
+  <div id="modes"><button type="button" data-v="3d">3D</button><button type="button" data-v="in">Зайти</button><button type="button" data-v="plan">План</button></div>
+  <div id="side"><button type="button" id="mat">Цвета и пол</button><button type="button" id="undo">Отменить</button><button type="button" id="help">Что сказать</button></div>
+  <div id="load"><span id="lt">Открываю дом…</span><div><i id="bar"></i></div></div>
+</main>
+<style>
+#dock{background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px}
+#talk{min-height:44px}#heard{font-size:14px;color:var(--mute);min-height:20px;overflow-wrap:anywhere}#say{font-weight:600;overflow-wrap:anywhere}#say[data-ok=false]{color:#8c3f24}#say.in{animation:up .25s}@keyframes up{from{opacity:0;transform:translateY(6px)}}
+#f{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}#t{height:48px;border:1px solid var(--line);border-radius:24px;padding:0 16px;background:#fff;width:100%}
+#send{background:#efe6d8;border-radius:24px;padding:0 16px;height:48px}#mic{width:64px;height:64px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center}#mic[aria-pressed=true]{animation:pulse 1.1s infinite;background:#7e3f22}@keyframes pulse{0%{box-shadow:0 0 0 0 #a8623f99}100%{box-shadow:0 0 0 18px #a8623f00}}
+#item{display:grid;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px}#item .r{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#iname{font-weight:700;flex:1 1 100%;margin-bottom:-4px}#item button:not(.sw){background:#efe6d8;border-radius:22px;padding:0 11px;font-size:15px}#icol{display:flex;gap:8px;overflow-x:auto;padding:3px;scrollbar-width:none}
+.sw{flex:none;width:40px;height:40px;min-height:40px;border-radius:50%;border:1px solid #0003}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);padding:16px;width:min(520px,calc(100% - 20px));max-height:80dvh;overflow:auto}dialog::backdrop{background:#1b141066}dialog h2{font-size:20px;margin:0 0 4px}dialog h3{font-size:15px;margin:14px 0 8px}.g{display:flex;flex-wrap:wrap;gap:8px}.g button:not(.sw){background:#efe6d8;border-radius:22px;padding:0 14px}
+#hlp ul{list-style:none;margin:0;padding:0}#hlp li{padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}.x{width:100%;background:var(--dark);color:#fff;border-radius:22px;margin-top:14px}
+@media (min-width:900px){#dock{padding-inline:max(12px,calc(50% - 400px))}}
+</style>
+<footer id="dock">
+  <div id="item" hidden><div class="r"><span id="iname"></span><span id="imove" class="r"><button type="button" id="irot">Повернуть</button><button type="button" id="iother">Другая стена</button><button type="button" id="idel">Убрать</button></span><button type="button" id="iok">Готово</button></div><div id="icol" aria-label="Цвет предмета"></div></div>
+  <div id="talk" aria-live="polite"><div id="heard"></div><div id="say">Нажми на микрофон и скажи, что поменять.</div></div>
+  <form id="f"><input id="t" autocomplete="off" enterkeyhint="send" placeholder="Или напиши команду" aria-label="Команда"><button id="send">Сделать</button><button type="button" id="mic" aria-pressed="false" aria-label="Сказать голосом"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></form>
+</footer>
+</div>
+<dialog id="sheet"><h2 id="sroom"></h2><h3>Пол</h3><div class="g" id="sfl"></div><h3>Стены</h3><div class="g" id="swa"></div><h3>Фасады кухни</h3><div class="g" id="ski"></div><h3>Стиль всего этажа</h3><div class="g" id="sst"></div><button type="button" class="x" data-x>Закрыть</button></dialog>
+<dialog id="hlp"><h2>Что можно сказать</h2><p style="margin:0 0 6px;color:var(--mute)">Нажми на пример, и он выполнится.</p><ul><li>Поставь только душевую кабину в нижнюю ванную</li><li>Передвинь унитаз на другую сторону</li><li>Поменяй пол в гостиной на паркет ёлочкой</li><li>Сделай кухню тёмно-синей</li><li>Столешницу чёрную</li><li>Покрась стены в спальне в серый</li><li>Передвинь диван влево на 30 сантиметров</li><li>Поставь телевизор в спальню напротив кровати</li><li>Убери ковёр в гостиной</li><li>Сделай в скандинавском стиле</li><li>Зайди в гостиную</li><li>Отмени</li></ul><button type="button" class="x" data-x>Закрыть</button></dialog>
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/RoomEnvironment.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
