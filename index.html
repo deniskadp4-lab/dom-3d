@@ -27,6 +27,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 #lbls{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #modes{position:absolute;left:12px;top:12px;display:flex;background:#fffdf9f0;border-radius:24px;padding:3px;box-shadow:0 2px 10px #0002}#modes button{padding:0 15px;border-radius:21px}#modes [aria-pressed=true]{background:var(--dark);color:#fff}
 #side{position:absolute;left:12px;right:12px;bottom:10px;display:flex;justify-content:center;gap:8px;pointer-events:none}#side button{pointer-events:auto;white-space:nowrap;font-size:15px;background:#fffdf9f0;border-radius:24px;padding:0 13px;box-shadow:0 2px 10px #0002}
+#fine{position:absolute;right:12px;top:14px;background:#fffdf9f0;border-radius:18px;padding:7px 12px 9px;font-size:13px;box-shadow:0 2px 10px #0002;pointer-events:none}#fine i{display:block;height:3px;border-radius:2px;background:#d3cabd;margin-top:4px;overflow:hidden}#fine b{display:block;height:100%;width:0;background:var(--acc)}.pt{outline:1px solid var(--line)}
 #load{position:absolute;inset:0;background:var(--bg);display:grid;place-content:center;gap:12px;text-align:center}#load div{width:220px;height:6px;border-radius:3px;background:#d3cabd;overflow:hidden}#bar{display:block;height:100%;width:2%;background:var(--acc)}
 </style>
 <div id="app">
@@ -35,6 +36,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
   <canvas id="c"></canvas><div id="lbls"></div>
   <div id="modes"><button type="button" data-v="3d">3D</button><button type="button" data-v="in">Зайти</button><button type="button" data-v="plan">План</button></div>
   <div id="side"><button type="button" id="mat">Цвета и пол</button><button type="button" id="undo">Отменить</button><button type="button" id="help">Что сказать</button></div>
+  <div id="fine" hidden>Навожу свет<i><b></b></i></div>
   <div id="load"><span id="lt">Открываю дом…</span><div><i id="bar"></i></div></div>
 </main>
 <style>
@@ -55,7 +57,7 @@ dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);paddi
 </footer>
 </div>
 <dialog id="sheet"><h2 id="sroom"></h2><h3>Пол</h3><div class="g" id="sfl"></div><h3>Стены</h3><div class="g" id="swa"></div><h3>Фасады кухни</h3><div class="g" id="ski"></div><h3>Стиль всего этажа</h3><div class="g" id="sst"></div><button type="button" class="x" data-x>Закрыть</button></dialog>
-<dialog id="hlp"><h2>Что можно сказать</h2><p style="margin:0 0 6px;color:var(--mute)">Нажми на пример, и он выполнится.</p><ul><li>Поставь только душевую кабину в нижнюю ванную</li><li>Передвинь унитаз на другую сторону</li><li>Поменяй пол в гостиной на паркет ёлочкой</li><li>Сделай кухню тёмно-синей</li><li>Столешницу чёрную</li><li>Покрась стены в спальне в серый</li><li>Передвинь диван влево на 30 сантиметров</li><li>Поставь телевизор в спальню напротив кровати</li><li>Убери ковёр в гостиной</li><li>Сделай в скандинавском стиле</li><li>Зайди в гостиную</li><li>Отмени</li></ul><button type="button" class="x" data-x>Закрыть</button></dialog>
+<dialog id="hlp"><h2>Что можно сказать</h2><p style="margin:0 0 6px;color:var(--mute)">Нажми на пример, и он выполнится.</p><ul><li>Поставь только душевую кабину в нижнюю ванную</li><li>Передвинь унитаз на другую сторону</li><li>Сделай ламинат светлее</li><li>Поменяй структуру ламината</li><li>Ламинат ёлочкой в гостиной</li><li>Плитку в ванной темнее</li><li>Сделай кухню тёмно-синей</li><li>Столешницу чёрную</li><li>Покрась стены в спальне в серый</li><li>Передвинь диван влево на 30 сантиметров</li><li>Поставь телевизор в спальню напротив кровати</li><li>Убери ковёр в гостиной</li><li>Сделай в скандинавском стиле</li><li>Зайди в гостиную</li><li>Отмени</li></ul><button type="button" class="x" data-x>Закрыть</button></dialog>
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
 <script src="lib/RoomEnvironment.js"></script>
